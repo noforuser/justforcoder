@@ -1,11 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AboutModal, WelcomeBanner } from "./AboutModal";
+import { AiAgentPanel } from "./AiAgentPanel";
+import {
+  type AiSettings,
+  dismissSidebarColorHint,
+  loadAiSettings,
+  loadHintTourSeen,
+  loadSidebarColorHintDismissed,
+  saveAiSettings,
+  saveHintTourSeen,
+} from "./aiConfig";
 import { AuthGate, SecurityView } from "./AuthViews";
 import { CodeEditorView, collectProjectDiagnostics } from "./CodeEditorView";
-import { ColorPanel } from "./ColorPanel";
+import { QuickColorPopover } from "./ColorPanel";
 import { Graph } from "./Graph";
+import { HintTour } from "./HintTour";
 import { EmptyWorkspaceHub, ImportModal } from "./ImportModal";
 import { DiffShieldPanel, WhatIfSandboxPanel } from "./RefactorView";
+import { SettingsModal, type SettingsTab } from "./SettingsModal";
 import {
   applyCategoryCssVars,
   type CategoryColorKey,
@@ -33,13 +45,15 @@ import {
   IconEdit,
   IconFolder,
   IconGlobe,
+  IconHelp,
   IconImport,
   IconInfo,
   IconLock,
   IconMap,
-  IconPalette,
   IconRefresh,
   IconSearch,
+  IconSettings,
+  IconSparkles,
   IconTwins,
   IconWave,
 } from "./Icons";
@@ -125,7 +139,12 @@ export default function App() {
 
   const [categoryColors, setCategoryColors] = useState<CategoryColors>(loadCategoryColors);
   const colors = categoryColors;
-  const [colorPanel, setColorPanel] = useState<{ focus: CategoryColorKey | null } | null>(null);
+  const [settingsModal, setSettingsModal] = useState<{ tab: SettingsTab; focusColor: CategoryColorKey | null } | null>(null);
+  const [quickColor, setQuickColor] = useState<{ key: CategoryColorKey; x: number; y: number } | null>(null);
+  const [aiSettings, setAiSettings] = useState<AiSettings>(loadAiSettings);
+  const [aiDockOpen, setAiDockOpen] = useState<boolean>(() => loadAiSettings().enabled);
+  const [hintTourOpen, setHintTourOpen] = useState<boolean>(() => !loadHintTourSeen());
+  const [sidebarHintDismissed, setSidebarHintDismissed] = useState<boolean>(loadSidebarColorHintDismissed);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [licenseSeen, setLicenseSeen] = useState(readLicenseSeen);
   const isDesktop = Boolean(authStatus?.desktop_mode);
@@ -139,12 +158,29 @@ export default function App() {
     saveCategoryColors(categoryColors);
   }, [categoryColors]);
 
-  const closeColorPanel = useCallback(() => setColorPanel(null), []);
+  const updateAiSettings = useCallback((next: AiSettings) => {
+    setAiSettings(next);
+    saveAiSettings(next);
+    setAiDockOpen(next.enabled);
+  }, []);
+
+  const closeSettings = useCallback(() => setSettingsModal(null), []);
+  const closeQuickColor = useCallback(() => setQuickColor(null), []);
   const closeAbout = useCallback(() => setAboutOpen(false), []);
-  const openColorPanel = (focus: CategoryColorKey | null) => {
+  const openSettings = useCallback((tab: SettingsTab = "appearance", focusColor: CategoryColorKey | null = null) => {
     setImportOpen(false);
-    setColorPanel({ focus });
-  };
+    setQuickColor(null);
+    setSettingsModal({ tab, focusColor });
+  }, []);
+  const openColorPanel = useCallback(
+    (focus: CategoryColorKey | null) => {
+      openSettings("appearance", focus);
+    },
+    [openSettings],
+  );
+  const openQuickColorAt = useCallback((key: CategoryColorKey, x: number, y: number) => {
+    setQuickColor({ key, x, y });
+  }, []);
 
   const acceptLicense = () => {
     setLicenseSeen(true);
@@ -497,7 +533,8 @@ export default function App() {
               type="button"
               className="import-cta-btn"
               onClick={() => {
-                setColorPanel(null);
+                setSettingsModal(null);
+                setQuickColor(null);
                 setProjectErr(null);
                 setImportOpen(true);
               }}
@@ -515,7 +552,8 @@ export default function App() {
                 className="active-project-main"
                 onClick={() => {
                   if (!isLive) return;
-                  setColorPanel(null);
+                  setSettingsModal(null);
+                  setQuickColor(null);
                   setProjectErr(null);
                   setImportOpen(true);
                 }}
@@ -614,27 +652,34 @@ export default function App() {
               <span className="btn-label">{loading ? str.scanning : str.rescan}</span>
             </button>
           )}
-          <div className="color-anchor">
+          {isLive && aiSettings.enabled && (
             <button
-              className="btn-ghost"
-              onClick={() => (colorPanel ? closeColorPanel() : openColorPanel(null))}
-              title={str.colorsTitle}
-              aria-label={str.colorsTitle}
-              aria-expanded={colorPanel !== null}
+              className={aiDockOpen ? "btn-ghost ai-toggle-btn active" : "btn-ghost ai-toggle-btn"}
+              onClick={() => setAiDockOpen((v) => !v)}
+              title={locale === "tr" ? "AI Ajan Panelini Aç / Kapat" : "Toggle AI Agent Panel"}
+              aria-pressed={aiDockOpen}
             >
-              <IconPalette />
-              <span className="btn-label">{str.colorsTitle}</span>
+              <IconSparkles />
+              <span className="btn-label">{locale === "tr" ? "AI Ajan" : "AI Agent"}</span>
             </button>
-            {colorPanel && (
-              <ColorPanel
-                locale={locale}
-                colors={colors}
-                focusKey={colorPanel.focus}
-                onChange={setCategoryColors}
-                onClose={closeColorPanel}
-              />
-            )}
-          </div>
+          )}
+          <button
+            className="btn-ghost"
+            onClick={() => openSettings("appearance", null)}
+            title={locale === "tr" ? "Ayarlar (Renkler & AI / CLI)" : "Settings (Colors & AI / CLI)"}
+            aria-label={locale === "tr" ? "Ayarlar" : "Settings"}
+          >
+            <IconSettings />
+            <span className="btn-label">{locale === "tr" ? "Ayarlar" : "Settings"}</span>
+          </button>
+          <button
+            className={hintTourOpen ? "btn-ghost active" : "btn-ghost"}
+            onClick={() => setHintTourOpen((v) => !v)}
+            title={locale === "tr" ? "Tanıtım İpuçları" : "Feature Hints"}
+            aria-label={locale === "tr" ? "Tanıtım İpuçları" : "Feature Hints"}
+          >
+            <IconHelp />
+          </button>
           <button
             className="btn-ghost"
             onClick={() => setAboutOpen(true)}
@@ -647,8 +692,10 @@ export default function App() {
         </div>
       </header>
 
-      {/* ======================== CLEAN BLANK-SLATE WORKSPACE ======================== */}
-      {isEmpty && view !== "security" && <EmptyWorkspaceHub {...importProps} />}
+      <div className={isLive && aiSettings.enabled && aiDockOpen ? "shell-body with-ai-dock" : "shell-body"}>
+        <div className="shell-main">
+          {/* ======================== CLEAN BLANK-SLATE WORKSPACE ======================== */}
+          {isEmpty && view !== "security" && <EmptyWorkspaceHub {...importProps} />}
 
       {/* ======================== VIEW 1: MAP ======================== */}
       {!isEmpty && view === "map" && (
@@ -698,6 +745,26 @@ export default function App() {
             <div className="sidebar-scroll">
               {leftTab === "tree" && (
                 <div className="layer-tree">
+                  {!sidebarHintDismissed && (
+                    <div className="sidebar-micro-hint">
+                      <span>
+                        {locale === "tr"
+                          ? "İpucu: Renkli yuvarlaklara tıkla veya kategoriye sağ tıkla → rengi değiştir."
+                          : "Tip: Click any colored dot or right-click a category to change its color."}
+                      </span>
+                      <button
+                        type="button"
+                        className="icon-btn-sm"
+                        onClick={() => {
+                          setSidebarHintDismissed(true);
+                          dismissSidebarColorHint();
+                        }}
+                        aria-label={locale === "tr" ? "Kapat" : "Dismiss"}
+                      >
+                        <IconClose />
+                      </button>
+                    </div>
+                  )}
                   {LAYERS.map((layerKey) => {
                     const meta = layerMeta[layerKey];
                     const items = data.nodes
@@ -709,7 +776,16 @@ export default function App() {
                       <div key={layerKey} className="tree-section">
                         <button
                           className="tree-head"
+                          title={
+                            locale === "tr"
+                              ? "Aç/kapat — renk değiştirmek için yuvarlağa tıkla veya sağ tıkla"
+                              : "Toggle — click dot or right-click to customize color"
+                          }
                           onClick={() => setOpenGroups((g) => ({ ...g, [layerKey]: !open }))}
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            openQuickColorAt(layerKey, e.clientX, e.clientY);
+                          }}
                         >
                           <IconChevron open={open} />
                           <span
@@ -721,13 +797,15 @@ export default function App() {
                             title={`${str.colorsCustomize}: ${meta.short}`}
                             onClick={(e) => {
                               e.stopPropagation();
-                              openColorPanel(layerKey);
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              openQuickColorAt(layerKey, rect.right + 8, rect.top);
                             }}
                             onKeyDown={(e) => {
                               if (e.key === "Enter" || e.key === " ") {
                                 e.preventDefault();
                                 e.stopPropagation();
-                                openColorPanel(layerKey);
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                openQuickColorAt(layerKey, rect.right + 8, rect.top);
                               }
                             }}
                           />
@@ -736,17 +814,25 @@ export default function App() {
                         </button>
                         {open && (
                           <div className="tree-items">
-                            {items.map((n) => (
-                              <button
-                                key={n.id}
-                                className={selected === n.id ? "tree-row selected" : "tree-row"}
-                                onClick={() => selectNode(n.id)}
-                              >
-                                <span className="kind-code">{kindMeta[n.kind]?.badge}</span>
-                                <span className="row-name">{n.label}</span>
-                                {n.dependents > 0 && <span className="dep-pill">{n.dependents}</span>}
-                              </button>
-                            ))}
+                            {items.map((n) => {
+                              const rowColorKey: CategoryColorKey =
+                                n.kind === "route" ? "route" : layerKey;
+                              return (
+                                <button
+                                  key={n.id}
+                                  className={selected === n.id ? "tree-row selected" : "tree-row"}
+                                  onClick={() => selectNode(n.id)}
+                                  onContextMenu={(e) => {
+                                    e.preventDefault();
+                                    openQuickColorAt(rowColorKey, e.clientX, e.clientY);
+                                  }}
+                                >
+                                  <span className="kind-code">{kindMeta[n.kind]?.badge}</span>
+                                  <span className="row-name">{n.label}</span>
+                                  {n.dependents > 0 && <span className="dep-pill">{n.dependents}</span>}
+                                </button>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
@@ -979,7 +1065,75 @@ export default function App() {
           onLogout={handleLogout}
         />
       )}
+        </div>
+
+        {isLive && aiSettings.enabled && aiDockOpen && (
+          <AiAgentPanel
+            locale={locale}
+            settings={aiSettings}
+            onChangeSettings={updateAiSettings}
+            selectedNode={selected ? node(selected) ?? null : null}
+            hasProject={!isEmpty}
+            publicDemo={Boolean(authStatus?.public_demo)}
+            onProjectUpdated={() => loadAnalysis(false)}
+            onOpenEditor={(file, ln) => openInEditor(file, ln)}
+            onOpenSettings={() => openSettings("ai", null)}
+            onHidePanel={() => setAiDockOpen(false)}
+          />
+        )}
+      </div>
+
       {importOpen && <ImportModal {...importProps} onClose={() => setImportOpen(false)} />}
+      {settingsModal && (
+        <SettingsModal
+          locale={locale}
+          langPref={langPref}
+          onChangeLang={changeLangPref}
+          colors={colors}
+          focusColorKey={settingsModal.focusColor}
+          onChangeColors={setCategoryColors}
+          aiSettings={aiSettings}
+          onChangeAiSettings={updateAiSettings}
+          publicDemo={Boolean(authStatus?.public_demo)}
+          initialTab={settingsModal.tab}
+          onReplayHints={() => {
+            saveHintTourSeen(false);
+            setHintTourOpen(true);
+          }}
+          onClose={closeSettings}
+        />
+      )}
+      {quickColor && (
+        <QuickColorPopover
+          locale={locale}
+          colors={colors}
+          targetKey={quickColor.key}
+          x={quickColor.x}
+          y={quickColor.y}
+          onChange={setCategoryColors}
+          onOpenSettingsColors={() => openSettings("appearance", quickColor.key)}
+          onClose={closeQuickColor}
+        />
+      )}
+      {hintTourOpen && !settingsModal && !importOpen && !aboutOpen && (
+        <HintTour
+          locale={locale}
+          onAction={(id) => {
+            if (id === "import") {
+              setProjectErr(null);
+              setImportOpen(true);
+            } else if (id === "settings-colors") {
+              openSettings("appearance", null);
+            } else if (id === "settings-ai") {
+              openSettings("ai", null);
+            }
+          }}
+          onClose={(dontShow) => {
+            setHintTourOpen(false);
+            if (dontShow) saveHintTourSeen(true);
+          }}
+        />
+      )}
       {overlays}
     </div>
   );

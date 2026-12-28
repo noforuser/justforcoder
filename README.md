@@ -16,9 +16,9 @@
 
 ## Key Capabilities
 
-1. **Clean Desktop Studio with 1-Click Project Import (`justforuser.exe`):**
+1. **Clean Desktop Studio with 1-Click Project Import (`justforuser.exe`) & Onboarding Hint Tour:**
    - Launches directly into a clean workspace powered by Microsoft Edge WebView2 — import any **local project directory**, **`.zip` archive**, or **public GitHub repository URL (`https://github.com/owner/repo`)** in one click.
-   - Customizable **Category Colors** across the interactive blueprint, legend, sidebar, and inspector (with instant reset to curated defaults).
+   - Customizable **Category Colors** inside **Settings** or directly from the left sidebar (click any colored dot or right-click a category row to pick a color on the spot), plus an interactive bilingual **Hint Tour** (`?` button).
 2. **Folder-Agnostic AST & Dependency-Graph Stack Inference:**
    - Classifies files and functions into **Frontend**, **API / HTTP**, **Backend**, **Database**, and **Config (`.env`)** purely from **AST code semantics** (JSX, DOM APIs, React/UI hooks, Flutter widgets, SwiftUI/UIKit, Jetpack Compose `@Composable`, Blazor `.razor`/MAUI, Python UI toolkits, HTTP route handlers, SQL/ORM queries, server runtimes) and **import/call graph propagation** — regardless of how directories are named.
    - Displays transparent **AST Stack Detection** proof tags on every node.
@@ -34,7 +34,10 @@
 6. **What-If Drag-and-Drop Refactor Sandbox & Pull Request Shield:**
    - Simulate moving functions between files or merging structural twins before editing code (computing Tarjan SCC circular dependency deltas and import rewrites).
    - Includes `jfu diff --markdown` and a sticky Pull Request review GitHub Action (`.github/workflows/pr-shield.yml`).
-7. **VS Code Extension, MCP Server & Tamper-Evident Security Store:**
+7. **Opt-In BYOK AI Agent & Local CLI / MCP Panel (Far-Right Dock):**
+   - Hidden by default to keep the workspace clean; when enabled under **Settings → AI Agent & CLI (BYOK)**, opens a collapsible far-right agent panel powered by your own **OpenAI / OpenRouter / DeepSeek / Ollama**, **Anthropic (Claude)**, or **Google Gemini** API key (stored browser-only, never logged or saved on disk).
+   - The agent natively invokes `justforuser` tools (`jfu_diagnostics`, `jfu_blast_radius`, `jfu_find_twins`, `read_file`, `write_file` with diff approval cards, and user-approved test commands) to write code and immediately verify it with `justforuser`, or connects to locally installed CLIs (`claude`, `codex`, `gemini`, `agy`) and `jfu mcp`.
+8. **VS Code Extension, MCP Server & Tamper-Evident Security Store:**
    - Native VS Code extension (`vscode-ext/`) with CodeLens across all 15 languages and MCP stdio server (`jfu mcp`) for AI coding agents.
    - Optional local authentication (`--require-auth`) with `scrypt` password hashing, Personal Access Tokens (`jfu_pat_...`), and an **HMAC-SHA256 hash-chained audit trail**.
    - Built-in **English (`EN`)** and **Turkish (`TR`)** localization, plus in-app **MIT License & Third-Party Open-Source Notices** viewer.
@@ -75,7 +78,7 @@ justforuser/
 ├── cli/          # Rich terminal CLI (`jfu`) + standalone HTML report exporter
 ├── vscode-ext/   # VS Code extension: CodeLens, Diagnostics, Webview & MCP tool provider
 ├── examples/     # Full-stack polyglot sample project (`demo-shop`) for automated tests & CLI demos
-└── tests/        # End-to-end pytest suite (23 integration, polyglot & security regression tests)
+└── tests/        # End-to-end pytest suite (25 integration, polyglot, AI agent & security tests)
 ```
 
 ---

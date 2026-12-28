@@ -23,6 +23,13 @@ from engine.cache import AnalysisCache, SessionProjects
 from engine.diff_shield import analyze_diff, run_git_diff
 from engine.util import MAX_FILE_BYTES, is_env_file, read_text, rel
 from engine.whatif import simulate_merge_twins, simulate_move
+from server.ai_agent import (
+    get_local_cli_info,
+    run_approved_check_command,
+    run_byok_agent_chat,
+    run_local_cli_agent,
+    write_project_file_and_rescan,
+)
 from server.github_scanner import MAX_ZIP_BYTES, extract_zip_safely, fetch_github_repo
 from server.security import SESSION_TTL_SECONDS, AuthUser, SecurityStore
 
@@ -87,6 +94,30 @@ def _read_notices() -> str:
 
 class ProjectSwitch(BaseModel):
     path: str
+
+
+class AiChatBody(BaseModel):
+    provider: str = "openai"
+    model: str = "gpt-4.1-mini"
+    base_url: str = ""
+    api_key: str = ""
+    auto_apply: bool = False
+    messages: list[dict[str, str]] = []
+
+
+class AiApplyEditBody(BaseModel):
+    path: str
+    content: str
+
+
+class AiRunCommandBody(BaseModel):
+    command: str
+
+
+class AiCliRunBody(BaseModel):
+    preset: str = "claude"
+    prompt: str
+    custom_cmd: str = ""
 
 
 class RegisterBody(BaseModel):
@@ -840,6 +871,154 @@ def create_app(
             meta={"file": rel_str, "bytes": len(final_bytes)},
         )
         return {"ok": True, "path": rel_str, "stats": fresh.stats()}
+
+    # ------------------------------------------------------------------ BYOK AI Agent & Local CLI / MCP
+
+    def _require_ai_write_allowed(req: Request) -> Path:
+        if is_public_demo:
+            raise HTTPException(403, "AI agent execution is disabled in public demo mode")
+        origin = req.headers.get("origin")
+        if origin and urllib.parse.urlsplit(origin).netloc != req.headers.get("host"):
+            raise HTTPException(403, "Cross-origin write rejected")
+        active = _active_root(req)
+        if active is None:
+            raise HTTPException(400, "No project imported yet")
+        return active.resolve()
+
+    @app.post("/api/ai/chat")
+    def ai_chat(
+        body: AiChatBody,
+        req: Request,
+        auth: tuple[AuthUser | None, str] = Depends(require_user),
+    ) -> dict:
+        user, ctype = auth
+        active = _require_ai_write_allowed(req)
+        api_key = req.headers.get("x-ai-api-key") or body.api_key or ""
+        try:
+            result = run_byok_agent_chat(
+                root=active,
+                cache=analysis_cache,
+                provider=body.provider,
+                api_key=api_key,
+                model=body.model,
+                base_url=body.base_url,
+                messages=body.messages,
+                auto_apply=body.auto_apply,
+            )
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        except Exception as e:
+            raise HTTPException(502, str(e))
+
+        store.log_event(
+            "ai.agent_chat",
+            user_id=user.id if user else None,
+            actor=user.username if user else "anonymous",
+            client_type=ctype,
+            ip_address=_client_ip(req),
+            meta={
+                "provider": body.provider,
+                "model": body.model,
+                "tools_called": len(result.get("tool_trace", [])),
+                "reanalyzed": bool(result.get("reanalyzed")),
+            },
+        )
+        return result
+
+    @app.post("/api/ai/apply-edit")
+    def ai_apply_edit(
+        body: AiApplyEditBody,
+        req: Request,
+        auth: tuple[AuthUser | None, str] = Depends(require_user),
+    ) -> dict:
+        user, ctype = auth
+        active = _require_ai_write_allowed(req)
+        try:
+            saved_path, fresh = write_project_file_and_rescan(active, body.path, body.content, analysis_cache)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        store.log_event(
+            "ai.edit_applied",
+            user_id=user.id if user else None,
+            actor=user.username if user else "anonymous",
+            client_type=ctype,
+            ip_address=_client_ip(req),
+            meta={"file": saved_path},
+        )
+        return {
+            "ok": True,
+            "path": saved_path,
+            "stats": fresh.stats(),
+            "warnings_count": len(fresh.graph.warnings),
+            "syntax_error_files": sum(1 for f in fresh.facts.values() if f.has_syntax_error),
+        }
+
+    @app.post("/api/ai/run-command")
+    def ai_run_command(
+        body: AiRunCommandBody,
+        req: Request,
+        auth: tuple[AuthUser | None, str] = Depends(require_user),
+    ) -> dict:
+        user, ctype = auth
+        active = _require_ai_write_allowed(req)
+        try:
+            out = run_approved_check_command(active, body.command)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        except FileNotFoundError as e:
+            raise HTTPException(400, f"Command not found: {e}")
+        except Exception as e:
+            raise HTTPException(500, str(e))
+        store.log_event(
+            "ai.check_command",
+            user_id=user.id if user else None,
+            actor=user.username if user else "anonymous",
+            client_type=ctype,
+            ip_address=_client_ip(req),
+            meta={"exit_code": out["exit_code"]},
+        )
+        return out
+
+    @app.get("/api/ai/cli-info")
+    def ai_cli_info(
+        req: Request,
+        _auth: tuple[AuthUser | None, str] = Depends(require_user),
+    ) -> dict:
+        return get_local_cli_info(_active_root(req))
+
+    @app.post("/api/ai/cli-run")
+    def ai_cli_run(
+        body: AiCliRunBody,
+        req: Request,
+        auth: tuple[AuthUser | None, str] = Depends(require_user),
+    ) -> dict:
+        user, ctype = auth
+        active = _require_ai_write_allowed(req)
+        try:
+            out = run_local_cli_agent(
+                root=active,
+                preset=body.preset,
+                prompt=body.prompt,
+                custom_cmd=body.custom_cmd,
+            )
+        except FileNotFoundError as e:
+            raise HTTPException(400, str(e))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        except Exception as e:
+            raise HTTPException(502, str(e))
+
+        fresh = analysis_cache.get(active, force=True)
+        out["stats"] = fresh.stats()
+        store.log_event(
+            "ai.cli_run",
+            user_id=user.id if user else None,
+            actor=user.username if user else "anonymous",
+            client_type=ctype,
+            ip_address=_client_ip(req),
+            meta={"preset": body.preset, "exit_code": out["exit_code"]},
+        )
+        return out
 
     if WEB_DIST.exists():
         app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")

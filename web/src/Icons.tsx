@@ -183,3 +183,46 @@ export function IconChevron({ open, ...p }: P & { open?: boolean }) {
     </svg>
   );
 }
+
+export function IconSettings(p: P) {
+  return (
+    <svg {...base} {...p}>
+      <circle cx="8" cy="8" r="2.3" />
+      <path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1" />
+    </svg>
+  );
+}
+
+export function IconSparkles(p: P) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M8 2 9.4 6.2 13.6 7.6 9.4 9 8 13.2 6.6 9 2.4 7.6 6.6 6.2 8 2Z" />
+    </svg>
+  );
+}
+
+export function IconHelp(p: P) {
+  return (
+    <svg {...base} {...p}>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M6.2 6.2a1.9 1.9 0 0 1 3.5.9c0 1.2-1.7 1.5-1.7 2.6M8 11.8h.01" />
+    </svg>
+  );
+}
+
+export function IconTerminal(p: P) {
+  return (
+    <svg {...base} {...p}>
+      <rect x="2" y="2.8" width="12" height="10.4" rx="1.6" />
+      <path d="m5 6.4 2.1 1.8L5 10M8.6 10h2.4" />
+    </svg>
+  );
+}
+
+export function IconSend(p: P) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M13.8 2.2 7.2 8.8M13.8 2.2l-4 11.6-2.6-5-5-2.6 11.6-4Z" />
+    </svg>
+  );
+}
