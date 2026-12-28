@@ -1020,6 +1020,14 @@ def create_app(
         )
         return out
 
+    @app.get("/favicon.ico")
+    def favicon() -> Response:
+        for base in (BUNDLE_ROOT, REPO_ROOT):
+            ico = base / "desktop" / "assets" / "justforcoder.ico"
+            if ico.is_file():
+                return FileResponse(ico, media_type="image/x-icon")
+        return Response(status_code=204)
+
     if WEB_DIST.exists():
         app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
 

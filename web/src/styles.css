@@ -2524,16 +2524,24 @@ code,
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   overflow: hidden;
-  max-width: 220px;
+  min-width: 96px;
+  max-width: 210px;
+  flex-shrink: 0;
 }
 
 .active-project-main {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 9px;
+  padding: 4px 8px;
   min-width: 0;
   font-size: 12px;
+}
+
+.active-project-main .project-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .active-project-main:hover {
