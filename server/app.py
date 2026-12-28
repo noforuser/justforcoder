@@ -44,7 +44,7 @@ COOKIE_NAME = "jfu_session"
 OAUTH_STATE_COOKIE = "jfu_oauth_state"
 
 APP_VERSION = "0.4.0"
-COPYRIGHT = "Copyright (c) 2026 noforuser (justforuser contributors)"
+COPYRIGHT = "Copyright (c) 2026 noforuser (justforcoder contributors)"
 THIRD_PARTY_NOTICES = [
     {"name": name, "license": license_id, "role": role}
     for name, license_id, role in (
@@ -62,7 +62,7 @@ THIRD_PARTY_NOTICES = [
         ("Click", "BSD-3-Clause", "Command line interface"),
         ("Rich", "MIT", "Terminal output"),
         ("tree-sitter", "MIT", "Source parsing"),
-        ("tree-sitter JavaScript, TypeScript, Java, Go grammars", "MIT", "Language grammars"),
+        ("tree-sitter Language Grammars (JS/TS, Java, Go, Rust, C#, Dart, PHP, C/C++, Ruby, Kotlin, Swift, Scala, Bash)", "MIT", "Language grammars"),
         ("pywebview", "BSD-3-Clause", "Native desktop window"),
         ("Python.NET / clr-loader", "MIT", "Windows interop for pywebview"),
         ("Microsoft Edge WebView2 SDK", "BSD-3-Clause", "Embedded browser loader"),
@@ -212,7 +212,7 @@ def create_app(
         analysis_cache.get(initial_root)
     lock = threading.Lock()
 
-    app = FastAPI(title="justforuser", version=APP_VERSION)
+    app = FastAPI(title="justforcoder", version=APP_VERSION)
     app.state.security = store
     app.state.analysis_cache = analysis_cache
     app.add_middleware(
@@ -290,7 +290,7 @@ def create_app(
     @app.get("/api/about")
     def about() -> dict:
         return {
-            "name": "justforuser",
+            "name": "justforcoder",
             "version": APP_VERSION,
             "edition": "Desktop Application" if is_desktop else "Web Server",
             "copyright": COPYRIGHT,
@@ -571,7 +571,7 @@ def create_app(
             if DEMO_SHOP.is_dir():
                 presets.append({"label": "demo-shop", "path": str(DEMO_SHOP)})
             if not IS_FROZEN:
-                presets.append({"label": "justforuser", "path": str(REPO_ROOT)})
+                presets.append({"label": "justforcoder", "path": str(REPO_ROOT)})
         active = _active_root(req)
         if active is None:
             return {
@@ -622,7 +622,7 @@ def create_app(
         raw_name = urllib.parse.unquote(req.headers.get("x-filename", "imported-project.zip"))
         stem = Path(raw_name).stem or "imported-project"
         safe_slug = _re.sub(r"[^A-Za-z0-9_.-]+", "-", stem).strip("-.")[:64] or "imported-project"
-        base_dir = (Path.home() / ".justforuser" / "imported_projects").resolve()
+        base_dir = (Path.home() / ".justforcoder" / "imported_projects").resolve()
         base_dir.mkdir(parents=True, exist_ok=True)
         dest = (base_dir / safe_slug).resolve()
         if not dest.is_relative_to(base_dir):

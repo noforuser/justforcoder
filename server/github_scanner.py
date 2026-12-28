@@ -113,7 +113,7 @@ def fetch_github_repo(
     guard: Callable[[Path], Any] | None = None,
 ) -> tuple[Path, str]:
     owner, repo, ref = parse_github_target(raw_target)
-    base_dir = (cache_base or (Path.home() / ".justforuser" / "github_repos")).resolve()
+    base_dir = (cache_base or (Path.home() / ".justforcoder" / "github_repos")).resolve()
     base_dir.mkdir(parents=True, exist_ok=True)
 
     slug = f"{owner}/{repo}"
@@ -124,7 +124,7 @@ def fetch_github_repo(
 
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "justforuser-analyzer/0.3",
+        "User-Agent": "justforcoder-analyzer/0.3",
     }
 
     buf = io.BytesIO()

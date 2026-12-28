@@ -339,7 +339,7 @@ export function AiAgentPanel({
       : tr
         ? "Unutulan yapısal ikizleri bul ve nasıl birleştirileceğini öner"
         : "Find structural code twins and suggest how to consolidate",
-    tr ? "En kritik hatayı düzelt ve justforuser ile doğrula" : "Fix the top issue and verify with justforuser",
+    tr ? "En kritik hatayı düzelt ve justforcoder ile doğrula" : "Fix the top issue and verify with justforcoder",
   ];
 
   return (
@@ -396,8 +396,8 @@ export function AiAgentPanel({
               <div className="ai-empty">
                 <p className="small muted">
                   {tr
-                    ? "Kendi API anahtarınla çalışan ajan, justforuser araçlarıyla (patlama yarıçapı, ikizler, canlı diagnostics, dosya okuma/yazma) kodu analiz eder, düzenler ve yeniden tarayarak doğrular."
-                    : "Your BYOK agent uses justforuser tools (blast radius, twins, live diagnostics, file read/write) to inspect, edit, and verify code."}
+                    ? "Kendi API anahtarınla çalışan ajan, justforcoder araçlarıyla (patlama yarıçapı, ikizler, canlı diagnostics, dosya okuma/yazma) kodu analiz eder, düzenler ve yeniden tarayarak doğrular."
+                    : "Your BYOK agent uses justforcoder tools (blast radius, twins, live diagnostics, file read/write) to inspect, edit, and verify code."}
                 </p>
                 {!settings.apiKey.trim() && !settings.baseUrl.trim() && (
                   <button type="button" className="btn-secondary full" onClick={onOpenSettings}>
@@ -506,7 +506,7 @@ export function AiAgentPanel({
                 ))}
                 {busy && (
                   <div className="ai-msg ai-msg-assistant">
-                    <span className="muted small">{tr ? "Ajan justforuser araçlarını çalıştırıyor…" : "Agent running justforuser tools…"}</span>
+                    <span className="muted small">{tr ? "Ajan justforcoder araçlarını çalıştırıyor…" : "Agent running justforcoder tools…"}</span>
                   </div>
                 )}
               </div>
@@ -573,8 +573,8 @@ export function AiAgentPanel({
             </div>
             <p className="muted small">
               {tr
-                ? "Bilgisayarında kurulu CLI ajanını (Claude Code, Codex, Gemini CLI, agy) aktif proje üzerinde çalıştırır ve bitince justforuser analizini otomatik yeniler."
-                : "Runs your locally installed CLI agent against the active project and automatically re-scans with justforuser afterward."}
+                ? "Bilgisayarında kurulu CLI ajanını (Claude Code, Codex, Gemini CLI, agy) aktif proje üzerinde çalıştırır ve bitince justforcoder analizini otomatik yeniler."
+                : "Runs your locally installed CLI agent against the active project and automatically re-scans with justforcoder afterward."}
             </p>
             <textarea
               className="ai-input"
@@ -618,8 +618,8 @@ export function AiAgentPanel({
             </div>
             <p className="muted small">
               {tr
-                ? "Kendi terminal/IDE ajanının justforuser'ı doğrudan araç olarak kullanması için aşağıdaki komutu çalıştır:"
-                : "Connect your external CLI or IDE agent to justforuser's MCP tools:"}
+                ? "Kendi terminal/IDE ajanının justforcoder'ı doğrudan araç olarak kullanması için aşağıdaki komutu çalıştır:"
+                : "Connect your external CLI or IDE agent to justforcoder's MCP tools:"}
             </p>
             {(cliInfo?.presets ?? []).map((p) => (
               <div key={p.id} className="cli-mcp-row">

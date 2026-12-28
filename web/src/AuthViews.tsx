@@ -107,7 +107,7 @@ export function AuthGate({
       <div className="auth-card">
         <div className="auth-brand">
           <span className="brand-icon"><BrandMark /></span>
-          <span>justforuser</span>
+          <span>justforcoder</span>
         </div>
 
         <h2>{status.has_users || !allowRegister ? s.authWelcomeLogin : s.authWelcomeCreate}</h2>

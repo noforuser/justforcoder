@@ -4,12 +4,12 @@ import { BrandMark } from "./Icons";
 import type { AboutInfo, Locale } from "./types";
 
 const APP_VERSION = "0.4.0";
-const COPYRIGHT = "Copyright (c) 2026 noforuser (justforuser contributors)";
+const COPYRIGHT = "Copyright (c) 2026 noforuser (justforcoder contributors)";
 
 // Used by static HTML reports and when /api/about is unreachable. Mirrors the repo LICENSE.
 const FALLBACK_LICENSE = `MIT License
 
-Copyright (c) 2026 noforuser (justforuser contributors)
+Copyright (c) 2026 noforuser (justforcoder contributors)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -88,7 +88,7 @@ export function AboutModal({
           </span>
           <div className="about-ident">
             <h2>
-              justforuser <span className="mono muted">v{info?.version ?? APP_VERSION}</span>
+              justforcoder <span className="mono muted">v{info?.version ?? APP_VERSION}</span>
             </h2>
             <span className="sev-tag low">{isDesktop ? s.aboutDesktopEdition : s.aboutWebEdition}</span>
             <p className="muted small">

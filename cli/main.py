@@ -1,4 +1,4 @@
-"""justforuser command line interface (`jfu`)."""
+"""justforcoder command line interface (`jfu`)."""
 from __future__ import annotations
 
 import json
@@ -46,8 +46,8 @@ def _short(node_id: str, a: Analysis) -> str:
     return f"{n.label} [dim]{loc}[/]" if loc and loc != n.label else n.label
 
 
-@click.group(help="justforuser - cross-stack blast radius & structural clone analyzer.")
-@click.version_option("0.4.0", prog_name="justforuser")
+@click.group(help="justforcoder - cross-stack blast radius & structural clone analyzer.")
+@click.version_option("0.4.0", prog_name="justforcoder")
 def cli() -> None:
     if sys.platform == "win32":
         try:
@@ -70,7 +70,7 @@ def scan(path: str, json_out: str | None, fail_on: str) -> None:
         f"[bold]{nodes.get('route', 0)}[/] routes  ·  [bold]{nodes.get('env', 0)}[/] env keys  ·  "
         f"[bold]{nodes.get('table', 0)}[/] tables  ·  [bold]{s['edges']}[/] links"
     )
-    console.print(Panel(summary, title="justforuser", border_style="blue"))
+    console.print(Panel(summary, title="justforcoder", border_style="blue"))
 
     if a.graph.warnings:
         t = Table(title="Warnings", show_lines=False, expand=True)
@@ -189,7 +189,7 @@ def impact(path: str, target: str, as_json: bool) -> None:
 
 @cli.command(help="Generate a single self-contained interactive HTML report.")
 @click.argument("path", type=click.Path(exists=True, file_okay=False), default=".")
-@click.option("-o", "--out", default="justforuser-report.html", show_default=True)
+@click.option("-o", "--out", default="justforcoder-report.html", show_default=True)
 def report(path: str, out: str) -> None:
     from .report import build_report
     a = _load(path)
@@ -210,7 +210,7 @@ def serve(path: str, port: int, host: str, no_auth: bool) -> None:
     import uvicorn
     from server.app import create_app
     app = create_app(path, require_auth=not no_auth)
-    console.print(f"[bold green]justforuser dashboard:[/] http://{host}:{port}")
+    console.print(f"[bold green]justforcoder dashboard:[/] http://{host}:{port}")
     uvicorn.run(app, host=host, port=port, log_level="warning")
 
 

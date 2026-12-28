@@ -200,8 +200,8 @@ export function SettingsModal({
                 <b>{tr ? "Kendi Ajanını Bağla (BYOK — Ücretsiz Kota Değil)" : "Bring Your Own Key / Agent (BYOK)"}</b>
                 <p className="muted small">
                   {tr
-                    ? "Bu bölüm kapalıyken arayüz sade kalır. Kendi OpenAI, Anthropic (Claude), Google Gemini, Ollama anahtarını veya PC'ndeki CLI ajanını (Claude Code, Codex, Gemini CLI, agy) eklediğinde en sağda yeni bir AI Ajan paneli açılır. Ajan kodu yazar ve justforuser ile anında test/analiz eder. API anahtarın yalnızca tarayıcında saklanır."
-                    : "While off, the layout stays clean and unchanged. Enable this and connect your own OpenAI, Anthropic (Claude), Google Gemini, Ollama key or local CLI agent (Claude Code, Codex, Gemini CLI, agy) to unlock the far-right AI Agent panel. The agent edits code and verifies it live with justforuser. Your key stays in your browser only."}
+                    ? "Bu bölüm kapalıyken arayüz sade kalır. Kendi OpenAI, Anthropic (Claude), Google Gemini, Ollama anahtarını veya PC'ndeki CLI ajanını (Claude Code, Codex, Gemini CLI, agy) eklediğinde en sağda yeni bir AI Ajan paneli açılır. Ajan kodu yazar ve justforcoder ile anında test/analiz eder. API anahtarın yalnızca tarayıcında saklanır."
+                    : "While off, the layout stays clean and unchanged. Enable this and connect your own OpenAI, Anthropic (Claude), Google Gemini, Ollama key or local CLI agent (Claude Code, Codex, Gemini CLI, agy) to unlock the far-right AI Agent panel. The agent edits code and verifies it live with justforcoder. Your key stays in your browser only."}
                 </p>
               </div>
 

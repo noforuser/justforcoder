@@ -70,7 +70,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="justforuser",
+    name="justforcoder",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -84,5 +84,5 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     version=str(ROOT / "desktop" / "version_info.txt"),
-    icon=[str(ROOT / "desktop" / "assets" / "justforuser.ico")],
+    icon=[str(ROOT / "desktop" / "assets" / "justforcoder.ico")],
 )

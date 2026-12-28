@@ -1,4 +1,4 @@
-"""Draw the justforuser app icon and write a multi-size Windows .ico.
+"""Draw the justforcoder app icon and write a multi-size Windows .ico.
 
 Usage: python desktop/make_icon.py   (requires Pillow)
 """
@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 SIZES = (16, 24, 32, 48, 64, 128, 256)
-OUTPUT = Path(__file__).resolve().parent / "assets" / "justforuser.ico"
+OUTPUT = Path(__file__).resolve().parent / "assets" / "justforcoder.ico"
 
 SLATE = (15, 17, 21, 255)
 SLATE_BORDER = (48, 54, 67, 255)

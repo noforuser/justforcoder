@@ -125,7 +125,7 @@ def test_byok_agent_tool_loop_approval_apply_and_rescan(tmp_path: Path):
     assert body["pending_edits"][0]["path"] == "app.py"
     assert body["reanalyzed"] is False
 
-    # User approves and applies the queued edit -> triggers immediate justforuser rescan
+    # User approves and applies the queued edit -> triggers immediate justforcoder rescan
     apply_res = client.post(
         "/api/ai/apply-edit",
         json={"path": body["pending_edits"][0]["path"], "content": body["pending_edits"][0]["content"]},

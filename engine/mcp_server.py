@@ -1,4 +1,4 @@
-"""Model Context Protocol (MCP) stdio server for justforuser.
+"""Model Context Protocol (MCP) stdio server for justforcoder.
 
 Allows AI coding assistants inside VS Code (GitHub Copilot, Antigravity, Cursor, Claude, etc.)
 to query cross-stack blast radius and structural AST twins BEFORE editing code.
@@ -185,7 +185,7 @@ class McpDispatcher:
                 "result": {
                     "protocolVersion": client_proto,
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "justforuser", "version": "0.4.0"},
+                    "serverInfo": {"name": "justforcoder", "version": "0.4.0"},
                 },
             }
 

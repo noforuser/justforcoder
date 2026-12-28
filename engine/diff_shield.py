@@ -184,7 +184,7 @@ def analyze_diff(analysis: Analysis, diff_text: str) -> dict[str, Any]:
     }
 
 
-PR_COMMENT_MARKER = "<!-- justforuser-pr-shield -->"
+PR_COMMENT_MARKER = "<!-- justforcoder-pr-shield -->"
 MAX_MARKDOWN_CHARS = 58_000
 
 
@@ -203,7 +203,7 @@ def format_diff_markdown(res: dict[str, Any], base: str = "HEAD~1") -> str:
 
     lines: list[str] = [
         PR_COMMENT_MARKER,
-        f"## `justforuser` PR Blast Radius & Twin Shield (`{_esc_md(base)}`)",
+        f"## `justforcoder` PR Blast Radius & Twin Shield (`{_esc_md(base)}`)",
         "",
         f"- **Risk:** `{risk}`",
         f"- **Changed files:** `{len(changed_files)}` · **Touched symbols:** `{len(touched)}`",

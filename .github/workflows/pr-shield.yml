@@ -1,4 +1,4 @@
-name: justforuser PR Blast & Twin Comment
+name: justforcoder PR Blast & Twin Comment
 
 on:
   pull_request:
@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install justforuser CLI
+      - name: Install justforcoder CLI
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
@@ -40,7 +40,7 @@ jobs:
             const fs = require("fs");
             if (!fs.existsSync("pr-shield.md")) return;
             const body = fs.readFileSync("pr-shield.md", "utf8");
-            const marker = "<!-- justforuser-pr-shield -->";
+            const marker = "<!-- justforcoder-pr-shield -->";
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
             const comments = await github.paginate(github.rest.issues.listComments, {

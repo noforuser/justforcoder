@@ -441,7 +441,7 @@ export default function App() {
     return (
       <div className="state-screen">
         <div className="state-box">
-          <h2>justforuser</h2>
+          <h2>justforcoder</h2>
           <p>{error}</p>
         </div>
       </div>
@@ -525,7 +525,7 @@ export default function App() {
         <div className="topbar-left">
           <div className="brand-lockup">
             <span className="brand-icon"><BrandMark /></span>
-            <span className="brand-name">justforuser</span>
+            <span className="brand-name">justforcoder</span>
           </div>
 
           {isLive && (

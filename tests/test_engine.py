@@ -127,7 +127,7 @@ def test_mcp_server_jsonrpc_and_html_report(tmp_path: Path):
 
     init_resp = mcp.handle_rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}})
     assert init_resp is not None
-    assert init_resp["result"]["serverInfo"]["name"] == "justforuser"
+    assert init_resp["result"]["serverInfo"]["name"] == "justforcoder"
 
     tools_resp = mcp.handle_rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     tool_names = {t["name"] for t in tools_resp["result"]["tools"]}
@@ -325,7 +325,7 @@ def test_github_zip_slip_protection(tmp_path: Path):
     import pytest
     from server.github_scanner import extract_zip_safely, parse_github_target
 
-    assert parse_github_target("https://github.com/noforuser/justforuser") == ("noforuser", "justforuser", None)
+    assert parse_github_target("https://github.com/noforuser/justforcoder") == ("noforuser", "justforcoder", None)
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
@@ -581,7 +581,7 @@ def test_jfu_ignore_clone_baseline_and_pr_shield_markdown(tmp_path: Path):
         }
     )
     md = format_diff_markdown(diff_res)
-    assert "<!-- justforuser-pr-shield -->" in md
+    assert "<!-- justforcoder-pr-shield -->" in md
     assert "alpha\\|fn" in md
     assert "@\u200badmin_fn" in md
 

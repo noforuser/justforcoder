@@ -1,8 +1,8 @@
-"""BYOK (Bring Your Own Key) AI Agent runner and Local CLI/MCP bridge for justforuser.
+"""BYOK (Bring Your Own Key) AI Agent runner and Local CLI/MCP bridge for justforcoder.
 
 Supports OpenAI / OpenAI-compatible (OpenRouter, DeepSeek, Groq, Ollama, LM Studio),
 Anthropic (Claude), and Google Gemini APIs using `httpx` with native tool calling
-bound directly to justforuser's cross-stack analyzer, blast radius, twin detector,
+bound directly to justforcoder's cross-stack analyzer, blast radius, twin detector,
 and project-scoped file editor.
 
 Security guarantees:
@@ -30,15 +30,15 @@ MAX_TOOL_ROUNDS = 6
 MAX_TOOL_OUTPUT_CHARS = 14_000
 
 SYSTEM_PROMPT = (
-    "You are the built-in coding and architecture agent inside `justforuser`, a cross-stack "
+    "You are the built-in coding and architecture agent inside `justforcoder`, a cross-stack "
     "blast radius, AST diagnostics, and structural twin studio.\n"
-    "Always inspect the project using your `justforuser` tools before proposing or making changes:\n"
+    "Always inspect the project using your `justforcoder` tools before proposing or making changes:\n"
     "1. Use `jfu_scan_summary` or `jfu_diagnostics` to inspect current syntax errors, broken API contracts, "
     "missing .env keys, and warnings.\n"
     "2. Before editing a symbol, route, table, or file, call `jfu_blast_radius` and `jfu_find_twins` so you "
     "do not break downstream callers or leave structural twins out of sync.\n"
     "3. Use `read_file` to inspect exact source code before calling `write_file`.\n"
-    "4. After writing changes, inspect the post-edit `justforuser` verification result (or run a test command "
+    "4. After writing changes, inspect the post-edit `justforcoder` verification result (or run a test command "
     "with `request_check_command`) and report clearly what changed and whether diagnostics improved.\n"
     "Respond concisely in the same language the user writes in (Turkish or English)."
 )
@@ -90,7 +90,7 @@ AGENT_TOOLS: list[dict[str, Any]] = [
         "name": "write_file",
         "description": (
             "Write or update a file inside the active project directory. In approval mode this queues a reviewable "
-            "edit card for the user; in auto-apply mode it writes to disk and immediately re-runs justforuser analysis."
+            "edit card for the user; in auto-apply mode it writes to disk and immediately re-runs justforcoder analysis."
         ),
         "parameters": {
             "type": "object",
@@ -121,25 +121,25 @@ LOCAL_CLI_PRESETS: dict[str, dict[str, Any]] = {
         "label": "Claude Code CLI",
         "binary": "claude",
         "args_template": ["-p", "{prompt}"],
-        "mcp_snippet": "claude mcp add justforuser -- jfu mcp \"{root}\"",
+        "mcp_snippet": "claude mcp add justforcoder -- jfu mcp \"{root}\"",
     },
     "codex": {
         "label": "OpenAI Codex CLI",
         "binary": "codex",
         "args_template": ["exec", "{prompt}"],
-        "mcp_snippet": "codex mcp add justforuser -- jfu mcp \"{root}\"",
+        "mcp_snippet": "codex mcp add justforcoder -- jfu mcp \"{root}\"",
     },
     "gemini": {
         "label": "Gemini CLI",
         "binary": "gemini",
         "args_template": ["-p", "{prompt}"],
-        "mcp_snippet": "gemini mcp add justforuser jfu mcp \"{root}\"",
+        "mcp_snippet": "gemini mcp add justforcoder jfu mcp \"{root}\"",
     },
     "agy": {
         "label": "Antigravity CLI (agy)",
         "binary": "agy",
         "args_template": ["-p", "{prompt}"],
-        "mcp_snippet": "agy mcp add justforuser -- jfu mcp \"{root}\"",
+        "mcp_snippet": "agy mcp add justforcoder -- jfu mcp \"{root}\"",
     },
 }
 
@@ -559,7 +559,7 @@ def get_local_cli_info(root: Path | None) -> dict[str, Any]:
     mcp_json = json.dumps(
         {
             "mcpServers": {
-                "justforuser": {
+                "justforcoder": {
                     "command": "jfu",
                     "args": ["mcp", root_str],
                 }

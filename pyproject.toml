@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "justforuser"
+name = "justforcoder"
 version = "0.4.0"
 description = "Cross-Stack Blast Radius, AST Structural Twins, Diff Shield & Refactor Simulator"
 readme = "README.md"
@@ -42,8 +42,9 @@ desktop = [
 ]
 
 [project.scripts]
+jfc = "cli.main:cli"
+justforcoder = "cli.main:cli"
 jfu = "cli.main:cli"
-justforuser = "cli.main:cli"
 
 [tool.setuptools.packages.find]
 include = ["engine*", "cli*", "server*", "desktop*"]

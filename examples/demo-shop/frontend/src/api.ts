@@ -24,7 +24,7 @@ export async function createOrder(userId: number, items: unknown[]) {
   return res.json();
 }
 
-// Backend has no DELETE route for this -> justforuser should flag it.
+// Backend has no DELETE route for this -> justforcoder should flag it.
 export async function cancelOrder(id: number) {
   await fetch(`${API}/api/orders/${id}`, { method: "DELETE" });
 }

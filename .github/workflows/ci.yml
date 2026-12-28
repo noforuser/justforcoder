@@ -1,4 +1,4 @@
-name: justforuser CI & Diff Shield
+name: justforcoder CI & Diff Shield
 
 on:
   push:

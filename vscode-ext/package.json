@@ -1,9 +1,9 @@
 {
-  "name": "justforuser-vscode",
+  "name": "justforcoder-vscode",
   "displayName": "%ext.displayName%",
   "description": "%ext.description%",
   "version": "0.4.0",
-  "publisher": "justforuser",
+  "publisher": "justforcoder",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -22,40 +22,40 @@
   "contributes": {
     "commands": [
       {
-        "command": "justforuser.openDashboard",
+        "command": "justforcoder.openDashboard",
         "title": "%cmd.openDashboard%",
-        "category": "justforuser"
+        "category": "justforcoder"
       },
       {
-        "command": "justforuser.signIn",
+        "command": "justforcoder.signIn",
         "title": "%cmd.signIn%",
-        "category": "justforuser"
+        "category": "justforcoder"
       },
       {
-        "command": "justforuser.signOut",
+        "command": "justforcoder.signOut",
         "title": "%cmd.signOut%",
-        "category": "justforuser"
+        "category": "justforcoder"
       },
       {
-        "command": "justforuser.refreshAnalysis",
+        "command": "justforcoder.refreshAnalysis",
         "title": "%cmd.refresh%",
-        "category": "justforuser"
+        "category": "justforcoder"
       },
       {
-        "command": "justforuser.askAiWithImpact",
+        "command": "justforcoder.askAiWithImpact",
         "title": "%cmd.askAi%",
-        "category": "justforuser"
+        "category": "justforcoder"
       }
     ],
     "configuration": {
-      "title": "justforuser",
+      "title": "justforcoder",
       "properties": {
-        "justforuser.serverUrl": {
+        "justforcoder.serverUrl": {
           "type": "string",
           "default": "http://127.0.0.1:8765",
           "description": "%cfg.serverUrl%"
         },
-        "justforuser.cliExecutable": {
+        "justforcoder.cliExecutable": {
           "type": "string",
           "default": "jfu",
           "description": "%cfg.cliExecutable%"
@@ -64,14 +64,14 @@
     },
     "mcpServerDefinitionProviders": [
       {
-        "id": "justforuser.mcpProvider",
-        "label": "justforuser Cross-Stack & Twin MCP"
+        "id": "justforcoder.mcpProvider",
+        "label": "justforcoder Cross-Stack & Twin MCP"
       }
     ],
     "languageModelTools": [
       {
-        "name": "justforuser_blast_radius",
-        "displayName": "justforuser Blast Radius & Twins",
+        "name": "justforcoder_blast_radius",
+        "displayName": "justforcoder Blast Radius & Twins",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "blastRadius",
         "modelDescription": "Query cross-stack blast radius (DB, Backend, API, Frontend) and structural AST twins before modifying a symbol.",

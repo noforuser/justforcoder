@@ -122,7 +122,7 @@ def _is_configured_admin(
 
 class SecurityStore:
     def __init__(self, db_path: Path | None = None) -> None:
-        default_dir = Path.home() / ".justforuser"
+        default_dir = Path.home() / ".justforcoder"
         self.db_path = (db_path or (default_dir / "security.db")).resolve()
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._key_path = self.db_path.with_suffix(".hmac")
@@ -554,7 +554,7 @@ class SecurityStore:
 
     def login_demo_guest(self, ip_address: str | None = None) -> tuple[AuthUser, str]:
         now = _utc_iso()
-        demo_email = "reviewer@justforuser.demo"
+        demo_email = "reviewer@justforcoder.demo"
         demo_user = "demo-reviewer"
         with self._lock, self._conn() as c:
             row = c.execute("SELECT * FROM users WHERE email = ?", (demo_email,)).fetchone()

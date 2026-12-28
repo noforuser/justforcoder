@@ -1,6 +1,6 @@
 """Desktop entry point: embedded FastAPI server plus a native WebView window.
 
-Usage: justforuser.exe [--project DIR] [--require-auth] [--headless-smoke]
+Usage: justforcoder.exe [--project DIR] [--require-auth] [--headless-smoke]
 """
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ from pathlib import Path
 if not getattr(sys, "frozen", False):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-APP_NAME = "justforuser"
+APP_NAME = "justforcoder"
 APP_VERSION = "0.4.0"
-WINDOW_TITLE = "justforuser — Architecture & Blast Radius Studio"
+WINDOW_TITLE = "justforcoder — Architecture & Blast Radius Studio"
 HOST = "127.0.0.1"
 # Browser storage (colors, language, license acceptance) is keyed by origin,
 # so the window keeps one port across launches and only falls back if it is busy.
@@ -244,7 +244,7 @@ def _run_browser_fallback(url: str, data_dir: Path) -> None:
         if proc.returncode == 0:
             return
     webbrowser.open(url)
-    _message_box(f"justforuser is running at {url}\n\nClick OK to stop it.")
+    _message_box(f"justforcoder is running at {url}\n\nClick OK to stop it.")
 
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -346,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.headless_smoke:
             _emit(json.dumps({"ok": False, "version": APP_VERSION, "error": str(exc)}), windowed)
         else:
-            _message_box(f"justforuser could not start:\n{exc}\n\nLog: {data_dir / 'desktop.log'}")
+            _message_box(f"justforcoder could not start:\n{exc}\n\nLog: {data_dir / 'desktop.log'}")
         return 1
 
 

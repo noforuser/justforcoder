@@ -1,22 +1,22 @@
-# justforuser (`jfu`)
+# justforcoder (`jfu`)
 
-[![Download Windows EXE](https://img.shields.io/badge/Download_for_Windows-justforuser.exe_(x64)-10b981?style=for-the-badge&logo=windows)](https://github.com/noforuser/justforuser/releases/latest/download/justforuser.exe)
-[![GitHub Release](https://img.shields.io/github/v/release/noforuser/justforuser?style=for-the-badge&color=3b82f6)](https://github.com/noforuser/justforuser/releases/latest)
+[![Download Windows EXE](https://img.shields.io/badge/Download_for_Windows-justforcoder.exe_(x64)-10b981?style=for-the-badge&logo=windows)](https://github.com/noforuser/justforcoder/releases/latest/download/justforcoder.exe)
+[![GitHub Release](https://img.shields.io/github/v/release/noforuser/justforcoder?style=for-the-badge&color=3b82f6)](https://github.com/noforuser/justforcoder/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](./LICENSE)
 
 > **Direct Windows Desktop Download (No installation required):**
-> - **Standalone Executable:** [**`justforuser.exe`**](https://github.com/noforuser/justforuser/releases/latest/download/justforuser.exe) *(Single-file Windows 10/11 x64 desktop studio)*
-> - **Full Release Archive (`.zip`):** [**`justforuser-v0.4.0-win64.zip`**](https://github.com/noforuser/justforuser/releases/latest) *(Includes `justforuser.exe`, `LICENSE.txt`, and `THIRD_PARTY_NOTICES.txt`)*
+> - **Standalone Executable:** [**`justforcoder.exe`**](https://github.com/noforuser/justforcoder/releases/latest/download/justforcoder.exe) *(Single-file Windows 10/11 x64 desktop studio)*
+> - **Full Release Archive (`.zip`):** [**`justforcoder-v0.4.0-win64.zip`**](https://github.com/noforuser/justforcoder/releases/latest) *(Includes `justforcoder.exe`, `LICENSE.txt`, and `THIRD_PARTY_NOTICES.txt`)*
 
 **Cross-Stack Blast Radius Studio, Folder-Agnostic AST Stack Classifier, Live Diagnostic Code Editor & Structural Twin Analyzer**
 
-`justforuser` is a native desktop studio, CLI, VS Code extension, and MCP server built to uncover cross-layer dependencies, contract breakages, and duplicated logic across polyglot codebases.
+`justforcoder` is a native desktop studio, CLI, VS Code extension, and MCP server built to uncover cross-layer dependencies, contract breakages, and duplicated logic across polyglot codebases.
 
 ---
 
 ## Key Capabilities
 
-1. **Clean Desktop Studio with 1-Click Project Import (`justforuser.exe`) & Onboarding Hint Tour:**
+1. **Clean Desktop Studio with 1-Click Project Import (`justforcoder.exe`) & Onboarding Hint Tour:**
    - Launches directly into a clean workspace powered by Microsoft Edge WebView2 — import any **local project directory**, **`.zip` archive**, or **public GitHub repository URL (`https://github.com/owner/repo`)** in one click.
    - Customizable **Category Colors** inside **Settings** or directly from the left sidebar (click any colored dot or right-click a category row to pick a color on the spot), plus an interactive bilingual **Hint Tour** (`?` button).
 2. **Folder-Agnostic AST & Dependency-Graph Stack Inference:**
@@ -36,7 +36,7 @@
    - Includes `jfu diff --markdown` and a sticky Pull Request review GitHub Action (`.github/workflows/pr-shield.yml`).
 7. **Opt-In BYOK AI Agent & Local CLI / MCP Panel (Far-Right Dock):**
    - Hidden by default to keep the workspace clean; when enabled under **Settings → AI Agent & CLI (BYOK)**, opens a collapsible far-right agent panel powered by your own **OpenAI / OpenRouter / DeepSeek / Ollama**, **Anthropic (Claude)**, or **Google Gemini** API key (stored browser-only, never logged or saved on disk).
-   - The agent natively invokes `justforuser` tools (`jfu_diagnostics`, `jfu_blast_radius`, `jfu_find_twins`, `read_file`, `write_file` with diff approval cards, and user-approved test commands) to write code and immediately verify it with `justforuser`, or connects to locally installed CLIs (`claude`, `codex`, `gemini`, `agy`) and `jfu mcp`.
+   - The agent natively invokes `justforcoder` tools (`jfu_diagnostics`, `jfu_blast_radius`, `jfu_find_twins`, `read_file`, `write_file` with diff approval cards, and user-approved test commands) to write code and immediately verify it with `justforcoder`, or connects to locally installed CLIs (`claude`, `codex`, `gemini`, `agy`) and `jfu mcp`.
 8. **VS Code Extension, MCP Server & Tamper-Evident Security Store:**
    - Native VS Code extension (`vscode-ext/`) with CodeLens across all 15 languages and MCP stdio server (`jfu mcp`) for AI coding agents.
    - Optional local authentication (`--require-auth`) with `scrypt` password hashing, Personal Access Tokens (`jfu_pat_...`), and an **HMAC-SHA256 hash-chained audit trail**.
@@ -70,7 +70,7 @@
 ## Repository Structure
 
 ```text
-justforuser/
+justforcoder/
 ├── desktop/      # Native Windows WebView2 launcher, .ico generator, PE VersionInfo & OSS license collector
 ├── engine/       # Core AST parsers (15 languages + SQL & Prisma), stack inference, clones & What-If
 ├── server/       # Embedded FastAPI engine, ZIP/GitHub importer, live file editor API & security audit store
@@ -100,12 +100,12 @@ cd web && npm install && npm run build && cd ..
 .\.venv\Scripts\python desktop/launcher.py
 ```
 
-### 2. Compile Standalone Windows `justforuser.exe`
+### 2. Compile Standalone Windows `justforcoder.exe`
 ```powershell
 .\.venv\Scripts\python desktop\make_icon.py
 .\.venv\Scripts\python desktop\collect_licenses.py
-.\.venv\Scripts\pyinstaller --noconfirm justforuser.spec
-# Output: dist\justforuser.exe
+.\.venv\Scripts\pyinstaller --noconfirm justforcoder.spec
+# Output: dist\justforcoder.exe
 ```
 
 ### 3. CLI & MCP Commands
