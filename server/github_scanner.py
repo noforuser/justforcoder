@@ -18,9 +18,7 @@ from pathlib import Path
 import httpx
 
 from engine.baseline import BASELINE_FILENAME
-from engine.util import (
-    GO_EXT, JAVA_EXT, JS_EXT, PRISMA_EXT, PY_EXT, SQL_EXT, TS_EXT, is_compose_file, is_env_file,
-)
+from engine.util import SOURCE_EXTS, is_compose_file, is_env_file
 
 _SLUG_PART = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 _GH_URL_RE = re.compile(
@@ -28,7 +26,7 @@ _GH_URL_RE = re.compile(
     re.I,
 )
 
-ALLOWED_EXTS = PY_EXT | JS_EXT | TS_EXT | JAVA_EXT | GO_EXT | SQL_EXT | PRISMA_EXT
+ALLOWED_EXTS = SOURCE_EXTS
 MAX_ZIP_BYTES = 25 * 1024 * 1024  # 25 MB
 MAX_EXTRACTED_FILES = 1200
 

@@ -9,6 +9,8 @@ IGNORED_DIRS = {
     ".git", ".hg", ".svn", "node_modules", ".venv", "venv", "env", "__pycache__",
     "dist", "build", ".next", ".nuxt", "out", "coverage", ".pytest_cache", ".mypy_cache",
     ".idea", ".vscode", "site-packages", ".tox", ".turbo", ".cache",
+    "target", "bin", "obj", "vendor", ".gradle", ".build",
+    "cmake-build-debug", "cmake-build-release", ".dart_tool", ".pub-cache",
 }
 
 PY_EXT = {".py"}
@@ -16,8 +18,25 @@ JS_EXT = {".js", ".jsx", ".mjs", ".cjs"}
 TS_EXT = {".ts", ".tsx", ".mts", ".cts"}
 JAVA_EXT = {".java"}
 GO_EXT = {".go"}
+RUST_EXT = {".rs"}
+CSHARP_EXT = {".cs", ".razor"}
+PHP_EXT = {".php"}
+C_EXT = {".c", ".h"}
+CPP_EXT = {".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"}
+RUBY_EXT = {".rb"}
+KOTLIN_EXT = {".kt", ".kts"}
+SWIFT_EXT = {".swift"}
+SCALA_EXT = {".scala"}
+BASH_EXT = {".sh", ".bash"}
+DART_EXT = {".dart"}
 SQL_EXT = {".sql"}
 PRISMA_EXT = {".prisma"}
+SOURCE_EXTS = (
+    PY_EXT | JS_EXT | TS_EXT | JAVA_EXT | GO_EXT
+    | RUST_EXT | CSHARP_EXT | PHP_EXT | C_EXT | CPP_EXT
+    | RUBY_EXT | KOTLIN_EXT | SWIFT_EXT | SCALA_EXT | BASH_EXT | DART_EXT
+    | SQL_EXT | PRISMA_EXT
+)
 MAX_FILE_BYTES = 1_000_000
 
 
@@ -38,7 +57,7 @@ def discover_files(root: Path) -> list[Path]:
             p = Path(dirpath) / fn
             ext = p.suffix.lower()
             if (
-                ext in PY_EXT | JS_EXT | TS_EXT | JAVA_EXT | GO_EXT | SQL_EXT | PRISMA_EXT
+                ext in SOURCE_EXTS
                 or is_env_file(fn)
                 or is_compose_file(fn)
             ):

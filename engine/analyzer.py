@@ -12,17 +12,34 @@ from .baseline import BASELINE_FILENAME, is_suppressed_by_baseline, load_baselin
 from .clones import FuncSig, detect_clones
 from .models import Clone, Graph, Node, Warning
 from .parsers.base import FileFacts, Usage
+from .parsers.bash_parser import parse_bash
+from .parsers.c_cpp_parser import parse_c, parse_cpp
+from .parsers.csharp_parser import parse_csharp, parse_razor
+from .parsers.dart_parser import parse_dart
 from .parsers.go_parser import parse_go
 from .parsers.java_parser import parse_java
 from .parsers.js_parser import parse_js
+from .parsers.kotlin_parser import parse_kotlin
+from .parsers.php_parser import parse_php
 from .parsers.prisma_parser import parse_prisma
 from .parsers.python_parser import parse_python
+from .parsers.ruby_parser import parse_ruby
+from .parsers.rust_parser import parse_rust
+from .parsers.scala_parser import parse_scala
+from .parsers.swift_parser import parse_swift
 from .stack_inference import infer_function_role, infer_stacks
 from .util import (
-    GO_EXT, JAVA_EXT, JS_EXT, PRISMA_EXT, PY_EXT, SQL_EXT, TS_EXT, discover_files,
-    is_compose_file, is_env_file, join_url_paths, load_tsconfig_paths, normalize_field_key,
-    normalize_path, parse_schema, paths_match, read_text, rel, sql_tables, sql_words,
+    BASH_EXT, C_EXT, CPP_EXT, CSHARP_EXT, DART_EXT, GO_EXT, JAVA_EXT, JS_EXT,
+    KOTLIN_EXT, PHP_EXT, PRISMA_EXT, PY_EXT, RUBY_EXT, RUST_EXT, SCALA_EXT,
+    SQL_EXT, SWIFT_EXT, TS_EXT, discover_files, is_compose_file, is_env_file,
+    join_url_paths, load_tsconfig_paths, normalize_field_key, normalize_path,
+    parse_schema, paths_match, read_text, rel, sql_tables, sql_words,
 )
+
+SERVER_DEFAULT_LANGS = {
+    "python", "java", "go", "rust", "csharp", "php", "c", "cpp",
+    "ruby", "kotlin", "swift", "scala", "bash", "dart",
+}
 
 JS_RESOLVE_EXT = ["", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", "/index.ts", "/index.tsx", "/index.js", "/index.jsx"]
 GENERIC_FIELDS = {"id", "name", "type", "data", "value", "status"}
@@ -263,6 +280,28 @@ def analyze(
             a.facts[rp] = parse_java(rp, text)
         elif ext in GO_EXT:
             a.facts[rp] = parse_go(rp, text)
+        elif ext in RUST_EXT:
+            a.facts[rp] = parse_rust(rp, text)
+        elif ext in CSHARP_EXT:
+            a.facts[rp] = parse_razor(rp, text) if ext == ".razor" else parse_csharp(rp, text)
+        elif ext in PHP_EXT:
+            a.facts[rp] = parse_php(rp, text)
+        elif ext in C_EXT:
+            a.facts[rp] = parse_c(rp, text)
+        elif ext in CPP_EXT:
+            a.facts[rp] = parse_cpp(rp, text)
+        elif ext in RUBY_EXT:
+            a.facts[rp] = parse_ruby(rp, text)
+        elif ext in KOTLIN_EXT:
+            a.facts[rp] = parse_kotlin(rp, text)
+        elif ext in SWIFT_EXT:
+            a.facts[rp] = parse_swift(rp, text)
+        elif ext in SCALA_EXT:
+            a.facts[rp] = parse_scala(rp, text)
+        elif ext in BASH_EXT:
+            a.facts[rp] = parse_bash(rp, text)
+        elif ext in DART_EXT:
+            a.facts[rp] = parse_dart(rp, text)
         elif ext in SQL_EXT:
             schema_files.append((rp, text))
         elif ext in PRISMA_EXT:
@@ -279,7 +318,7 @@ def analyze(
 
     # ---------- 2. file & function nodes (provisional layer; refined from AST + import graph after step 3)
     for rp, f in a.facts.items():
-        prov_layer = "backend" if (f.lang in ("python", "java", "go") or f.is_server) else "frontend"
+        prov_layer = "backend" if (f.lang in SERVER_DEFAULT_LANGS or f.is_server) else "frontend"
         g.add_node(Node(file_id(rp), M.FILE, rp, file=rp, line=1, lang=f.lang, layer=prov_layer))
         for fn in f.functions:
             g.add_node(Node(func_id(rp, fn.qualname), M.FUNC, fn.qualname, file=rp, line=fn.line,
@@ -294,6 +333,7 @@ def analyze(
     funcs_by_file = {rp: {fn.qualname: fn for fn in f.functions} for rp, f in a.facts.items()}
 
     for rp, f in a.facts.items():
+        cur_dir = posixpath.dirname(rp)
         for imp in f.imports:
             if f.lang == "python":
                 target = _resolve_py(rp, imp.spec, imp.level, py_modules)
@@ -328,6 +368,109 @@ def analyze(
                 for k, kf in a.facts.items():
                     if kf.lang == "go" and k != rp and ("/" + k).find(pkg_tail) >= 0:
                         g.add_edge(file_id(rp), file_id(k), M.IMPORTS)
+            elif f.lang == "rust":
+                spec = imp.spec.removeprefix("mod::").removeprefix("crate::").removeprefix("self::").removeprefix("super::")
+                segs = [s for s in spec.split("::") if s and s != "*"]
+                candidates: list[str] = []
+                for idx in range(len(segs), 0, -1):
+                    sub = "/".join(segs[:idx])
+                    candidates.extend([sub + ".rs", sub + "/mod.rs"])
+                rmatch = next((k for cand in candidates for k in a.facts if k != rp and (k == cand or k.endswith("/" + cand))), None)
+                if rmatch:
+                    g.add_edge(file_id(rp), file_id(rmatch), M.IMPORTS)
+                    tfuncs = funcs_by_file.get(rmatch, {})
+                    if imp.module_alias:
+                        module_alias[rp][imp.module_alias] = rmatch
+                    for name, alias in imp.names:
+                        imported_bindings[rp][alias] = (rmatch, name)
+                        if name in tfuncs:
+                            symbols[rp][alias] = func_id(rmatch, name)
+                            g.add_edge(file_id(rp), func_id(rmatch, name), M.USES)
+            elif f.lang == "csharp":
+                tail_dir = "/" + imp.spec.replace(".", "/").lower() + "/"
+                tail_file = imp.spec.replace(".", "/").lower() + ".cs"
+                for k, kf in a.facts.items():
+                    if kf.lang == "csharp" and k != rp:
+                        kl = "/" + k.lower()
+                        if kl.endswith("/" + tail_file) or tail_dir in kl:
+                            g.add_edge(file_id(rp), file_id(k), M.IMPORTS)
+                            if imp.module_alias:
+                                module_alias[rp][imp.module_alias] = k
+            elif f.lang == "php":
+                spec = imp.spec.strip()
+                if "\\" in spec:
+                    cls_tail = spec.replace("\\", "/") + ".php"
+                    pmatch = next((k for k in a.facts if k != rp and k.lower().endswith(cls_tail.lower())), None)
+                else:
+                    cand = posixpath.normpath(posixpath.join(cur_dir, spec))
+                    pmatch = cand if cand in a.facts else next((k for k in a.facts if k != rp and k.endswith("/" + spec.lstrip("./"))), None)
+                if pmatch:
+                    g.add_edge(file_id(rp), file_id(pmatch), M.IMPORTS)
+                    if imp.module_alias:
+                        module_alias[rp][imp.module_alias] = pmatch
+            elif f.lang in ("c", "cpp"):
+                spec = imp.spec.strip()
+                cand = posixpath.normpath(posixpath.join(cur_dir, spec))
+                cmatch = cand if cand in a.facts else next((k for k in a.facts if k != rp and (k == spec or k.endswith("/" + spec))), None)
+                if cmatch:
+                    g.add_edge(file_id(rp), file_id(cmatch), M.IMPORTS)
+                    stem = posixpath.splitext(cmatch)[0]
+                    for impl_ext in (".c", ".cpp", ".cc", ".cxx"):
+                        if stem + impl_ext in a.facts and stem + impl_ext != rp:
+                            g.add_edge(file_id(rp), file_id(stem + impl_ext), M.IMPORTS)
+                            for fnm in funcs_by_file.get(stem + impl_ext, {}):
+                                symbols[rp].setdefault(fnm, func_id(stem + impl_ext, fnm))
+                    for fnm in funcs_by_file.get(cmatch, {}):
+                        symbols[rp].setdefault(fnm, func_id(cmatch, fnm))
+            elif f.lang == "ruby":
+                spec = imp.spec.strip()
+                base = spec if spec.endswith(".rb") else spec + ".rb"
+                cand = posixpath.normpath(posixpath.join(cur_dir, base))
+                rbmatch = cand if cand in a.facts else next((k for k in a.facts if k != rp and (k == base.lstrip("./") or k.endswith("/" + base.lstrip("./")))), None)
+                if rbmatch:
+                    g.add_edge(file_id(rp), file_id(rbmatch), M.IMPORTS)
+                    for fnm in funcs_by_file.get(rbmatch, {}):
+                        symbols[rp].setdefault(fnm, func_id(rbmatch, fnm))
+            elif f.lang in ("kotlin", "scala"):
+                ext_suffix = ".kt" if f.lang == "kotlin" else ".scala"
+                cls_tail = imp.spec.replace(".", "/") + ext_suffix
+                kmatch = next((k for k in a.facts if k != rp and k.endswith(cls_tail)), None)
+                if kmatch:
+                    g.add_edge(file_id(rp), file_id(kmatch), M.IMPORTS)
+                    short = imp.spec.split(".")[-1]
+                    module_alias[rp][short] = kmatch
+                    imported_bindings[rp][short] = (kmatch, short)
+            elif f.lang == "bash":
+                spec = imp.spec.strip()
+                cand = posixpath.normpath(posixpath.join(cur_dir, spec))
+                shmatch = cand if cand in a.facts else next((k for k in a.facts if k != rp and k.endswith("/" + spec.lstrip("./"))), None)
+                if shmatch:
+                    g.add_edge(file_id(rp), file_id(shmatch), M.IMPORTS)
+                    for fnm in funcs_by_file.get(shmatch, {}):
+                        symbols[rp].setdefault(fnm, func_id(shmatch, fnm))
+            elif f.lang == "dart":
+                spec = imp.spec.strip()
+                if spec.startswith("dart:"):
+                    continue
+                if spec.startswith("package:"):
+                    # `package:my_app/services/pricing.dart` -> matches `lib/services/pricing.dart` or `services/pricing.dart`
+                    after_pkg = spec.split("/", 1)[1] if "/" in spec else ""
+                    dmatch = next(
+                        (k for k in a.facts if k != rp and after_pkg and (k == "lib/" + after_pkg or k.endswith("/" + after_pkg) or k == after_pkg)),
+                        None,
+                    )
+                else:
+                    cand = posixpath.normpath(posixpath.join(cur_dir, spec))
+                    dmatch = cand if cand in a.facts else next((k for k in a.facts if k != rp and k.endswith("/" + spec.lstrip("./"))), None)
+                if dmatch:
+                    g.add_edge(file_id(rp), file_id(dmatch), M.IMPORTS)
+                    if imp.module_alias:
+                        module_alias[rp][imp.module_alias] = dmatch
+                    for fnm in funcs_by_file.get(dmatch, {}):
+                        symbols[rp].setdefault(fnm, func_id(dmatch, fnm))
+            elif f.lang == "swift":
+                # Swift shares all source files within a module target without file-level imports
+                continue
             else:
                 target = _resolve_js(rp, imp.spec, a.facts, tsconfig_rules)
                 if not target:

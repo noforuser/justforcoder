@@ -604,7 +604,10 @@ def create_app(
             raise HTTPException(400, f"Invalid ZIP archive: {e}")
 
         if count == 0:
-            raise HTTPException(400, "No supported source files (.py, .ts, .js, .java, .go, .sql, .prisma, .env) found in ZIP")
+            raise HTTPException(
+                400,
+                "No supported source files (.py, .ts, .js, .java, .go, .rs, .cs, .razor, .dart, .php, .c, .cpp, .rb, .kt, .swift, .scala, .sh, .sql, .prisma, .env) found in ZIP",
+            )
 
         analyzed = analysis_cache.get(dest, force=True)
         with lock:

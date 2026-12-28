@@ -29,7 +29,7 @@
    - View all existing **syntax errors**, **broken API contracts**, **missing/unused `.env` keys**, **unknown SQL tables**, and **AST code twins** line-by-line inside the **Code Editor** tab.
    - Edit source files directly inside the app and press **`Save to File (Ctrl+S)`** to write changes back to disk and re-analyze the entire architecture immediately.
 5. **AST Structural & Cross-Language Twins (with Baseline & Ignore Controls):**
-   - Compares identifier-erased AST control-flow skeletons across `Python`, `TypeScript/JavaScript`, `Java`, and `Go` to catch duplicated business rules across files and languages.
+   - Compares identifier-erased AST control-flow skeletons across `Python`, `TypeScript/JavaScript`, `Java`, `Go`, `Rust`, `C# / Blazor`, `Dart / Flutter`, `PHP`, `C`, `C++`, `Ruby`, `Kotlin`, `Swift`, `Scala`, and `Bash` to catch duplicated business rules across files and languages.
    - Supports `# jfu:ignore` / `// jfu:ignore` comments and `.jfu-baseline.json` (`jfu clones --write-baseline`).
 6. **What-If Drag-and-Drop Refactor Sandbox & Pull Request Shield:**
    - Simulate moving functions between files or merging structural twins before editing code (computing Tarjan SCC circular dependency deltas and import rewrites).
@@ -46,7 +46,7 @@
 ```text
 justforuser/
 ├── desktop/      # Native Windows WebView2 launcher, .ico generator, PE VersionInfo & OSS license collector
-├── engine/       # Core AST parsers (Python, JS/TS, Java, Go, SQL, Prisma), stack inference, clones & What-If
+├── engine/       # Core AST parsers (Python, JS/TS, Java, Go, Rust, C#/Razor, Dart/Flutter, PHP, C/C++, Ruby, Kotlin, Swift, Scala, Bash, SQL, Prisma), stack inference, clones & What-If
 ├── server/       # Embedded FastAPI engine, ZIP/GitHub importer, live file editor API & security audit store
 ├── web/          # React 19 + TypeScript + Cytoscape studio UI (Map, Blast Simulator, Code Editor, Twins, Audit)
 ├── cli/          # Rich terminal CLI (`jfu`) + standalone HTML report exporter

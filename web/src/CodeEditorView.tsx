@@ -539,7 +539,15 @@ export function CodeEditorView({
                 const indent =
                   activeFileNode?.lang === "python" ||
                   activeFileNode?.lang === "java" ||
-                  activeFileNode?.lang === "go"
+                  activeFileNode?.lang === "go" ||
+                  activeFileNode?.lang === "rust" ||
+                  activeFileNode?.lang === "csharp" ||
+                  activeFileNode?.lang === "php" ||
+                  activeFileNode?.lang === "c" ||
+                  activeFileNode?.lang === "cpp" ||
+                  activeFileNode?.lang === "kotlin" ||
+                  activeFileNode?.lang === "swift" ||
+                  activeFileNode?.lang === "scala"
                     ? "    "
                     : "  ";
                 const next = draft.slice(0, start) + indent + draft.slice(end);

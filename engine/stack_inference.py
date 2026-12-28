@@ -21,9 +21,21 @@ UI_MODULES = {
     # Python UI / desktop / web-client ecosystems
     "streamlit", "gradio", "tkinter", "customtkinter", "PyQt5", "PyQt6", "PySide2",
     "PySide6", "wx", "kivy", "flet", "nicegui", "dash", "shiny",
+    # Swift / Rust / C++ / C# UI ecosystems
+    "SwiftUI", "UIKit", "AppKit", "egui", "iced", "leptos", "yew", "dioxus", "tauri",
+    "QtWidgets", "QApplication", "imgui.h", "SDL.h", "SDL2/SDL.h", "GLFW/glfw3.h",
+    "Avalonia", "Avalonia.Controls",
 }
 
-UI_MODULE_PREFIXES = ("@angular/", "@radix-ui/", "@mui/", "@chakra-ui/", "@headlessui/")
+UI_MODULE_PREFIXES = (
+    "@angular/", "@radix-ui/", "@mui/", "@chakra-ui/", "@headlessui/",
+    "androidx.compose.", "android.widget.", "android.view.", "javafx.",
+    "Microsoft.AspNetCore.Components", "Microsoft.Maui", "System.Windows", "Avalonia.",
+    "egui::", "iced::", "leptos::", "yew::", "dioxus::", "tauri::",
+    "package:flutter/", "package:flutter_", "package:cupertino_icons/",
+    "package:provider/", "package:riverpod/", "package:flutter_riverpod/",
+    "package:flutter_bloc/", "package:go_router/", "package:get/",
+)
 
 UI_HOOK_CALLS = {
     "useState", "useEffect", "useLayoutEffect", "useMemo", "useCallback", "useRef",
@@ -37,9 +49,20 @@ SERVER_FRAMEWORK_MODULES = {
     "fastapi", "flask", "django", "starlette", "sanic", "aiohttp", "tornado", "bottle",
     "uvicorn", "gunicorn", "express", "fastify", "koa", "hono", "restify", "next/server",
     "@trpc/server", "apollo-server", "graphql-yoga",
+    # Polyglot server frameworks (Rust, Ruby, Swift, C++, Scala)
+    "actix_web", "axum", "rocket", "warp", "tide", "tonic",
+    "sinatra", "rails", "grape", "hanami", "rack",
+    "Vapor", "Hummingbird", "crow.h", "httplib.h", "drogon/drogon.h",
 }
 
-SERVER_FRAMEWORK_PREFIXES = ("@nestjs/", "@hapi/", "django.", "fastapi.", "starlette.")
+SERVER_FRAMEWORK_PREFIXES = (
+    "@nestjs/", "@hapi/", "django.", "fastapi.", "starlette.",
+    "actix_web::", "axum::", "rocket::", "warp::", "tonic::",
+    "Microsoft.AspNetCore", "Nancy",
+    "Illuminate\\", "Laravel\\", "Symfony\\", "Slim\\",
+    "io.ktor.", "org.springframework.", "play.api.", "akka.http.", "org.http4s.",
+    "package:shelf/", "package:shelf_", "package:dart_frog/", "package:serverpod/",
+)
 
 SERVER_RUNTIME_MODULES = {
     "fs", "fs/promises", "child_process", "net", "dgram", "cluster", "worker_threads",
@@ -53,9 +76,21 @@ DB_ORM_MODULES = {
     "sqlite3", "pymongo", "motor", "redis", "aioredis", "pg", "mysql", "mysql2",
     "better-sqlite3", "@prisma/client", "prisma", "typeorm", "drizzle-orm", "mongoose",
     "sequelize", "knex", "kysely", "ioredis", "mongodb",
+    # Polyglot DB / ORM libraries
+    "sqlx", "diesel", "sea_orm", "rusqlite", "tokio_postgres",
+    "Dapper", "Npgsql", "MySqlConnector", "PDO", "active_record", "sequel",
+    "Fluent", "SQLKit", "GRDB", "sqlite3.h", "libpq-fe.h", "mysql.h", "pqxx/pqxx",
 }
 
-DB_ORM_PREFIXES = ("sqlalchemy.", "prisma.", "drizzle-orm/", "typeorm/")
+DB_ORM_PREFIXES = (
+    "sqlalchemy.", "prisma.", "drizzle-orm/", "typeorm/",
+    "sqlx::", "diesel::", "sea_orm::", "rusqlite::", "tokio_postgres::",
+    "Microsoft.EntityFrameworkCore", "Microsoft.Data.SqlClient", "Npgsql.",
+    "Illuminate\\Database", "Doctrine\\",
+    "org.jetbrains.exposed.", "jakarta.persistence.", "javax.persistence.", "org.hibernate.",
+    "slick.", "doobie.", "io.getquill.",
+    "package:sqflite/", "package:drift/", "package:postgres/", "package:sqlite3/", "package:isar/", "package:hive/",
+)
 
 
 @dataclass
@@ -254,7 +289,10 @@ def infer_stacks(
 
         # Weak language fallback ONLY if completely isolated with zero AST & zero graph signals
         if fe == 0.0 and be == 0.0:
-            if f.lang in ("python", "java", "go"):
+            if f.lang in (
+                "python", "java", "go", "rust", "csharp", "php", "c", "cpp",
+                "ruby", "kotlin", "swift", "scala", "bash", "dart",
+            ):
                 be = 1.0
                 add_reason(rp, "lang_runtime_default")
             else:

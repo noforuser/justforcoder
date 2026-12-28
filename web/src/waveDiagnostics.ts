@@ -160,6 +160,18 @@ export function diagnoseWaveFailure(
   const lang = selfNode?.lang ?? "";
   const isTs = lang === "typescript";
   const isPy = lang === "python";
+  const isCompiled =
+    isTs ||
+    lang === "rust" ||
+    lang === "csharp" ||
+    lang === "java" ||
+    lang === "go" ||
+    lang === "c" ||
+    lang === "cpp" ||
+    lang === "kotlin" ||
+    lang === "swift" ||
+    lang === "scala" ||
+    lang === "dart";
   const fromLabel = fromNode?.label ?? target.label;
   const selfLabel = selfNode?.label ?? item.id;
   const loc = `${selfNode?.file ?? "?"}:${bp.firstLineNo ?? selfNode?.line ?? 1}`;
@@ -176,8 +188,25 @@ export function diagnoseWaveFailure(
 
   switch (item.via) {
     case "calls": {
-      errorCode = isTs ? "TS2554 / TypeError" : isPy ? "TypeError (Python)" : "TypeError / CallError";
-      errorStage = isTs
+      const callCodeMap: Record<string, string> = {
+        typescript: "TS2554 / TypeError",
+        python: "TypeError (Python)",
+        rust: "E0061 / E0308 (rustc)",
+        csharp: "CS1501 / CS1503 (C#)",
+        java: "IncompatibleTypes (javac)",
+        go: "CompileError (go)",
+        c: "C Compiler Signature Error",
+        cpp: "C++ Overload Resolution Error",
+        kotlin: "TypeMismatch (kotlinc)",
+        swift: "Swift Compiler Argument Error",
+        scala: "TypeMismatch (scalac)",
+        dart: "ArgumentTypeError (dart analyze)",
+        php: "ArgumentCountError / TypeError (PHP)",
+        ruby: "ArgumentError / NoMethodError (Ruby)",
+        bash: "Command Exit != 0 (Bash)",
+      };
+      errorCode = callCodeMap[lang] ?? "TypeError / CallError";
+      errorStage = isCompiled
         ? tr ? "Derleme & Çalışma Zamanı" : "Compile & Runtime"
         : tr ? "Çalışma Zamanı (Runtime)" : "Runtime Execution";
       headline = tr
@@ -191,12 +220,33 @@ export function diagnoseWaveFailure(
         : `Update the «${fromLabel}(...)» call arguments and return-value handling at ${loc}.`;
       rawErrLine = isTs
         ? `error TS2554 / TypeError: Call to '${fromLabel}' failed — argument or return contract mismatch.`
-        : `TypeError: '${fromLabel}()' incompatible arguments or unexpected return value.`;
+        : lang === "rust"
+          ? `error[E0061]: call to '${fromLabel}' supplied wrong arguments or mismatched return type.`
+          : lang === "csharp"
+            ? `error CS1501: No overload for method '${fromLabel}' matches the supplied arguments.`
+            : `TypeError: '${fromLabel}()' incompatible arguments or unexpected return value.`;
       break;
     }
     case "uses":
     case "imports": {
-      errorCode = isTs ? "TS2305 / SyntaxError" : isPy ? "ImportError" : "ModuleResolutionError";
+      const impCodeMap: Record<string, string> = {
+        typescript: "TS2305 / SyntaxError",
+        python: "ImportError",
+        rust: "E0432 Unresolved Import (rustc)",
+        csharp: "CS0246 Type/Namespace Not Found",
+        java: "ClassNotFound / SymbolError",
+        go: "Undefined Package / Symbol (go)",
+        c: "Fatal: Header Not Found (#include)",
+        cpp: "Fatal: Header Not Found (#include)",
+        kotlin: "Unresolved Reference (kotlinc)",
+        swift: "No Such Module / Symbol (swiftc)",
+        scala: "Not Found: value/type (scalac)",
+        dart: "URI_DOES_NOT_EXIST (dart analyze)",
+        php: "Fatal Error: Class/File Not Found",
+        ruby: "LoadError / NameError (Ruby)",
+        bash: "source: No such file (Bash)",
+      };
+      errorCode = impCodeMap[lang] ?? "ModuleResolutionError";
       errorStage = tr ? "Modül Yükleme / Derleme" : "Module Load / Compile";
       severity = "medium";
       headline = tr
@@ -210,7 +260,11 @@ export function diagnoseWaveFailure(
         : `Update the imported symbol name or module path at ${loc}.`;
       rawErrLine = isTs
         ? `error TS2305: Module has no exported member '${fromLabel}'.`
-        : `ImportError: cannot import name '${fromLabel}'`;
+        : lang === "rust"
+          ? `error[E0432]: unresolved import '${fromLabel}'`
+          : isPy
+            ? `ImportError: cannot import name '${fromLabel}'`
+            : `${errorCode}: cannot resolve '${fromLabel}'`;
       break;
     }
     case "handled_by": {

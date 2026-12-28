@@ -169,7 +169,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   context.subscriptions.push(
     vscode.languages.registerCodeLensProvider(
-      [{ language: "python" }, { language: "typescript" }, { language: "typescriptreact" }, { language: "javascript" }],
+      [
+        { language: "python" },
+        { language: "typescript" },
+        { language: "typescriptreact" },
+        { language: "javascript" },
+        { language: "javascriptreact" },
+        { language: "java" },
+        { language: "go" },
+        { language: "rust" },
+        { language: "csharp" },
+        { language: "razor" },
+        { language: "dart" },
+        { language: "php" },
+        { language: "c" },
+        { language: "cpp" },
+        { language: "ruby" },
+        { language: "kotlin" },
+        { language: "swift" },
+        { language: "scala" },
+        { language: "shellscript" },
+      ],
       lensProvider,
     ),
   );
